@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flores Amarillas para mi Flaca</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;500;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    
+</head>
+<body>
+    <audio src="./audio.mp3" autoplay></audio>
+    <div class="hearts" id="hearts"></div>
+    <div class="music-note" id="musicToggle">
+        <i class="fas fa-music"></i>
+    </div>
+    
+    <div class="song-info">
+        <i class="fas fa-headphones"></i>
+        <span>A veces - Aldeano</span>
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1>Para Michel</h1>
+            <p class="subtitle">Cada flor representa un motivo por el que te amo</p>
+        </header>
+        
+        <div class="controls">
+            <button class="btn" id="animateBtn"><i class="fas fa-heart"></i> Formar Corazón</button>
+            <button class="btn" id="disperseBtn"><i class="fas fa-seedling"></i> Dispersar Flores</button>
+        </div>
+        
+        <div class="heart-container">
+            <div class="heart-shape" id="heart-shape">
+            </div>
+        </div>
+        
+        <div class="messages">
+            <div class="message-card">
+                <i class="fas fa-quote-left"></i>
+                <p>"Eres el sol que ilumina mis días y la luna que alumbra mis noches."</p>
+            </div>
+            <div class="message-card">
+                <i class="fas fa-quote-left"></i>
+                <p>"Tu amor es como estas flores: único, brillante y especial."</p>
+            </div>
+            <div class="message-card">
+                <i class="fas fa-quote-left"></i>
+                <p>"Cada día a tu lado es un regalo que atesoro en mi corazón."</p>
+            </div>
+            <div class="message-card">
+                <i class="fas fa-quote-left"></i>
+                <p>"Eres la razón por la que creo en el destino."</p>
+            </div>
+            <div class="message-card">
+                <i class="fas fa-quote-left"></i>
+                <p>"Mi amor por ti crece cada día, como un campo de flores amarillas."</p>
+            </div>
+            <div class="message-card">
+                <i class="fas fa-quote-left"></i>
+                <p>"Eres la melodía perfecta en la sinfonía de mi vida."</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Hecho con ❤️ para la persona más especial - Michel</p>
+        </footer>
+    </div>
+
+    <audio id="backgroundMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_5be751e9a5.mp3?filename=soft-sweet-romantic-background-music-6861.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const heartShape = document.getElementById('heart-shape');
+            const heartsContainer = document.getElementById('hearts');
+            const animateBtn = document.getElementById('animateBtn');
+            const disperseBtn = document.getElementById('disperseBtn');
+            const musicToggle = document.getElementById('musicToggle');
+            const backgroundMusic = document.getElementById('backgroundMusic');
+            const flowers = [];
+            let isMusicPlaying = false;
+            let isHeartFormed = true;
+            
+            createHeartFlowers();
+            
+            setInterval(createHeart, 300);
+            
+            animateBtn.addEventListener('click', formHeart);
+            disperseBtn.addEventListener('click', disperseFlowers);
+            
+            musicToggle.addEventListener('click', function() {
+                if (isMusicPlaying) {
+                    backgroundMusic.pause();
+                    musicToggle.innerHTML = '<i class="fas fa-music"></i>';
+                    musicToggle.style.background = 'rgba(255, 215, 0, 0.2)';
+                } else {
+                    const playPromise = backgroundMusic.play();
+                    
+                    if (playPromise !== undefined) {
+                        playPromise.then(() => {
+                            musicToggle.innerHTML = '<i class="fas fa-pause"></i>';
+                            musicToggle.style.background = 'rgba(255, 215, 0, 0.6)';
+                            isMusicPlaying = true;
+                        }).catch(error => {
+                            alert("Para reproducir la música, haz clic en cualquier parte de la página primero o actualiza la página.");
+                            console.error("Error de reproducción:", error);
+                        });
+                    }
+                }
+            });
+            
+            document.body.addEventListener('click', function() {
+            }, { once: true });
+            
+            function createHeartFlowers() {
+                const flowerCount = 24; 
+                const centerX = 450; 
+                const centerY = 430; 
+                const a = 400; 
+                
+                for (let i = 0; i < flowerCount; i++) {
+                    const t = (i / flowerCount) * 2 * Math.PI;
+                    
+                    const x = 18 * Math.pow(Math.sin(t), 3); 
+                    const y = 15 * Math.cos(t) - 6 * Math.cos(2*t) - 3 * Math.cos(3*t) - 1.5 * Math.cos(4*t);
+                    const scaledX = centerX - (x * a / 28);
+                    const scaledY = centerY - (y * a / 28); 
+                    
+                    createFlower(scaledX, scaledY, i);
+                }
+            }
+            
+            function createFlower(x, y, index) {
+                const flower = document.createElement('div');
+                flower.className = 'heart-flower';
+                flower.style.left = `${x}px`;
+                flower.style.top = `${y}px`;
+                
+                const size = 50 + Math.random() * 25;
+                
+                const petals = document.createElement('div');
+                petals.className = 'petals';
+                
+                const petalCount = 8;
+                for (let i = 0; i < petalCount; i++) {
+                    const petal = document.createElement('div');
+                    petal.className = 'petal';
+                    
+                    const angle = (i * (360 / petalCount)) * (Math.PI / 180);
+                    const petalSize = size * 0.8;
+                    
+                    petal.style.width = `${petalSize}px`;
+                    petal.style.height = `${petalSize}px`;
+                    petal.style.left = `${Math.cos(angle) * (size / 2)}px`;
+                    petal.style.top = `${Math.sin(angle) * (size / 2)}px`;
+                    
+                    petal.style.transform = `rotate(${i * (360 / petalCount)}deg)`;
+                    
+                    petals.appendChild(petal);
+                }
+                
+                const center = document.createElement('div');
+                center.className = 'center';
+                center.style.width = `${size * 0.5}px`;
+                center.style.height = `${size * 0.5}px`;
+                center.style.left = `-${size * 0.25}px`;
+                center.style.top = `-${size * 0.25}px`;
+                
+                petals.appendChild(center);
+                flower.appendChild(petals);
+                
+                const stem = document.createElement('div');
+                stem.className = 'stem';
+                stem.style.width = `${size * 0.12}px`;
+                stem.style.height = `${size * 1.5}px`;
+                stem.style.top = `${size * 0.8}px`;
+                stem.style.left = `-${size * 0.06}px`;
+                
+                const leaf1 = document.createElement('div');
+                leaf1.className = 'leaf';
+                leaf1.style.width = `${size * 0.5}px`;
+                leaf1.style.height = `${size * 0.4}px`;
+                leaf1.style.top = `${size * 1.1}px`;
+                leaf1.style.left = `${size * 0.1}px`;
+                
+                const leaf2 = document.createElement('div');
+                leaf2.className = 'leaf';
+                leaf2.style.width = `${size * 0.5}px`;
+                leaf2.style.height = `${size * 0.4}px`;
+                leaf2.style.top = `${size * 0.9}px`;
+                leaf2.style.left = `-${size * 0.3}px`;
+                leaf2.style.transform = 'rotate(-135deg)';
+                
+                stem.appendChild(leaf1);
+                stem.appendChild(leaf2);
+                flower.appendChild(stem);
+                
+                petals.style.animationDelay = `${index * 0.2}s`;
+                
+                heartShape.appendChild(flower);
+                flowers.push({
+                    element: flower,
+                    originalX: x,
+                    originalY: y
+                });
+            }
+            
+            function formHeart() {
+                if (isHeartFormed) return;
+                
+                flowers.forEach((flower, index) => {
+                    gsap.to(flower.element, {
+                        x: flower.originalX - parseInt(flower.element.style.left),
+                        y: flower.originalY - parseInt(flower.element.style.top),
+                        duration: 1.5,
+                        ease: "elastic.out(1, 0.5)",
+                        delay: index * 0.05
+                    });
+                });
+                
+                isHeartFormed = true;
+                
+                gsap.to('.heart-shape', {
+                    scale: 1.05,
+                    duration: 0.3,
+                    repeat: 3,
+                    yoyo: true,
+                    ease: "sine.inOut"
+                });
+            }
+            
+            function disperseFlowers() {
+                isHeartFormed = false;
+                
+                flowers.forEach(flower => {
+                    const randomX = (Math.random() - 0.5) * 1200; 
+                    const randomY = (Math.random() - 0.5) * 1200;
+                    
+                    gsap.to(flower.element, {
+                        x: randomX,
+                        y: randomY,
+                        duration: 1.5,
+                        ease: "power2.out"
+                    });
+                });
+            }
+            
+            function createHeart() {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                
+                const size = Math.random() * 20 + 8;
+                const startPosition = Math.random() * 100;
+                const duration = Math.random() * 5 + 5;
+                
+                heart.style.left = `${startPosition}vw`;
+                heart.style.width = `${size}px`;
+                heart.style.height = `${size}px`;
+                heart.style.animation = `fall ${duration}s linear forwards`;
+                
+                heartsContainer.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, duration * 1000);
+            }
+            
+            const title = document.querySelector('h1');
+            const originalText = title.textContent;
+            title.textContent = '';
+            
+            let i = 0;
+            function typeWriter() {
+                if (i < originalText.length) {
+                    title.textContent += originalText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 150);
+                }
+            }
+            
+            setTimeout(typeWriter, 1000);
+            
+            gsap.registerPlugin(ScrollTrigger);
+            
+            gsap.utils.toArray('.message-card').forEach(card => {
+                gsap.fromTo(card, {
+                    opacity: 0,
+                    y: 50
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 85%",
+                        toggleActions: "play none none none"
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
